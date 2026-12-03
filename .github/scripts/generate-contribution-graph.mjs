@@ -1,9 +1,9 @@
-// Generates the profile's SVGs in a clean, minimal style: GitHub-native
-// white / near-black cards with a hairline border, Inter type, a
-// monochrome contribution graph and small link buttons.
+// Generates the profile's SVGs in a clean, minimal style: a plain Inter
+// heading, small link buttons and a monochrome contribution graph on a
+// GitHub-native card with a hairline border.
 //
 // Outputs (light + "-dark" variants of each):
-//   dist/header.svg               profile card (avatar, name, tagline)
+//   dist/header.svg               name and tagline heading
 //   dist/link-<key>.svg           one button per entry in LINKS
 //   dist/contribution-graph.svg   animated contribution graph
 //
@@ -20,9 +20,6 @@ const ASSETS = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
 export const PROFILE = {
   name: "Siwoo",
   tagline: "Building from curiosity to product.",
-  meta: ["Computer Science", "Machine Learning", "Student"],
-  // true: show the GitHub avatar; false: show a monogram of the first letter
-  useAvatar: false,
 };
 
 export const LINKS = [
@@ -121,51 +118,19 @@ export async function fetchCalendar(login, token) {
   return json.data.user.contributionsCollection.contributionCalendar;
 }
 
-// Returns the avatar as a data URI, or null so the card falls back to an initial.
-export async function fetchAvatar(login) {
-  try {
-    const res = await fetch(`https://github.com/${login}.png?size=200`);
-    if (!res.ok) return null;
-    const type = res.headers.get("content-type") || "image/png";
-    const data = Buffer.from(await res.arrayBuffer()).toString("base64");
-    return `data:${type};base64,${data}`;
-  } catch {
-    return null;
-  }
-}
-
-export function renderHeader(theme, fonts, avatar) {
-  const height = 176;
-  const r = 44;
-  const cx = 40 + r;
-  const cy = height / 2;
-  const textX = cx + r + 28;
-
-  const face = avatar && PROFILE.useAvatar
-    ? `<image href="${avatar}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>`
-    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${theme.levels[0]}"/>` +
-      `<text class="mono" x="${cx}" y="${cy + 13}" text-anchor="middle">${escape(PROFILE.name[0])}</text>`;
-
-  const meta = PROFILE.meta.map(escape).join(`<tspan fill="${theme.border}">&#160;&#160;/&#160;&#160;</tspan>`);
-
+// Header: just the name and tagline as a heading, with no card or
+// background so it sits directly on the GitHub page.
+export function renderHeader(theme, fonts) {
+  const height = 130;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
-<defs><clipPath id="av"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
 <style>
 ${fonts}
-.name { font: 600 30px ${FONT}; letter-spacing: -0.025em; fill: ${theme.ink}; }
-.tag { font: 400 16px ${FONT}; letter-spacing: -0.005em; fill: ${theme.muted}; }
-.meta { font: 500 12px ${FONT}; letter-spacing: 0.01em; fill: ${theme.faint}; }
-.mono { font: 600 36px ${FONT}; letter-spacing: -0.02em; fill: ${theme.ink}; }
+.name { font: 600 52px ${FONT}; letter-spacing: -0.035em; fill: ${theme.ink}; }
+.tag { font: 400 20px ${FONT}; letter-spacing: -0.01em; fill: ${theme.muted}; }
 ${MOTION}
 </style>
-<rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="12" fill="${theme.card}" stroke="${theme.border}"/>
-<g class="in">
-  ${face}
-  <circle cx="${cx}" cy="${cy}" r="${r - 0.5}" fill="none" stroke="${theme.border}"/>
-</g>
-<g class="in" style="animation-delay:0.08s"><text class="name" x="${textX}" y="${cy - 10}">${escape(PROFILE.name)}</text></g>
-<g class="in" style="animation-delay:0.16s"><text class="tag" x="${textX}" y="${cy + 17}">${escape(PROFILE.tagline)}</text></g>
-<g class="in" style="animation-delay:0.24s"><text class="meta" x="${textX}" y="${cy + 43}">${meta}</text></g>
+<g class="in"><text class="name" x="8" y="72">${escape(PROFILE.name)}</text></g>
+<g class="in" style="animation-delay:0.1s"><text class="tag" x="10" y="112">${escape(PROFILE.tagline)}</text></g>
 </svg>`;
 }
 
@@ -280,15 +245,12 @@ async function main() {
   const login = process.env.GITHUB_USER;
   if (!token || !login) throw new Error("GITHUB_TOKEN and GITHUB_USER must be set");
 
-  const [calendar, avatar] = await Promise.all([
-    fetchCalendar(login, token),
-    PROFILE.useAvatar ? fetchAvatar(login) : null,
-  ]);
+  const calendar = await fetchCalendar(login, token);
   const fonts = fontFaces();
   const linkFonts = fontFaces([500]);
   mkdirSync("dist", { recursive: true });
   for (const [suffix, theme] of [["", THEMES.light], ["-dark", THEMES.dark]]) {
-    writeFileSync(`dist/header${suffix}.svg`, renderHeader(theme, fonts, avatar));
+    writeFileSync(`dist/header${suffix}.svg`, renderHeader(theme, fonts));
     writeFileSync(`dist/contribution-graph${suffix}.svg`, renderGraph(calendar, theme, fonts));
     for (const link of LINKS) {
       writeFileSync(`dist/link-${link.key}${suffix}.svg`, renderLink(link.label, theme, linkFonts));

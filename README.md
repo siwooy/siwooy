@@ -1,5 +1,3 @@
-<div align="center">
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/siwooy/siwooy/output/header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/siwooy/siwooy/output/header.svg">
@@ -17,10 +15,10 @@
   <img src="https://raw.githubusercontent.com/siwooy/siwooy/output/link-meredic.svg" alt="Meredic" height="32">
 </picture></a>
 
+<br>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/siwooy/siwooy/output/contribution-graph-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/siwooy/siwooy/output/contribution-graph.svg">
   <img src="https://raw.githubusercontent.com/siwooy/siwooy/output/contribution-graph.svg" alt="animated contribution graph" width="100%">
 </picture>
-
-</div>
